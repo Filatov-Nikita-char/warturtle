@@ -46,7 +46,7 @@ class App:
         self.game_settings = {}
         self.settings = {}
         self.bullets = []
-        self.fps = 30
+        self.fps = 50
         self.language = "an"
         self.slow = 100
         self.shapes = []
@@ -79,19 +79,29 @@ class App:
             else:
                 player = PlayerTank(self, self.selected_machine)
             player.link_keys()
+            self.Ui.Labels.new("player", (player.x, player.y + 20), "center", "Вы", "green", ("Arial", 10, "bold"), group="teg")
+            self.Ui.Frames.new("player", (30, 30, 30), [(player.x - 20, player.y + 10 + 20), (player.x + 20, player.y + 10 + 20), (player.x + 20, player.y - 10 + 20), (player.x - 20, player.y - 10 + 20)], group="teg")
             y = self.maxsize[1] / 2.5 - 50
             for i, bot in enumerate(self.Bots.allied_bots):
+                x = -self.maxsize[0] / 2.5 + 60
+                b_y = y - 60 * i
                 Bot = BotTankClass(self, bot["machine"], "allien", bot["intelect"], bot["name"])
-                Bot.goto(-self.maxsize[0] / 2.5 + 60, y - 60 * i)
-                Bot.machine_class.angle = 90
+                Bot.goto(x, y - 60 * i)
+                Bot.machine_class.angle = 270
                 Bot.machine_class.angle_tower = 90
+                self.Ui.Labels.new(bot["name"], (x, b_y + 20), "center", "Союзник", "blue", ("Arial", 10, "bold"), group="teg")
+                self.Ui.Frames.new(bot["name"], (30, 30, 30), [(x - 35, b_y + 10 + 20), (x + 35, b_y + 10 + 20), (x + 35, b_y - 10 + 20), (x - 35, b_y - 10 + 20)], group="teg")
                 bots.append(Bot)
                 allied.append(Bot)
             for i, bot in enumerate(self.Bots.enemy_bots):
+                x = self.maxsize[0] / 2.5 - 60
+                b_y = y - 60 * i
                 Bot = BotTankClass(self, bot["machine"], "enemy", bot["intelect"], bot["name"])
                 Bot.goto(self.maxsize[0] / 2.5 - 60, y - 60 * i)
-                Bot.machine_class.angle = 270
-                Bot.machine_class.angle_tower = 270
+                Bot.machine_class.angle = 90
+                Bot.machine_class.angle_tower = 90
+                self.Ui.Labels.new(bot["name"], (x, b_y + 20), "center", "Враг", "red", ("Arial", 10, "bold"), group="teg")
+                self.Ui.Frames.new(bot["name"], (30, 30, 30), [(x - 35, b_y + 10 + 20), (x + 35, b_y + 10 + 20), (x + 35, b_y - 10 + 20), (x - 35, b_y - 10 + 20)], group="teg")
                 bots.append(Bot)
                 enemy.append(Bot)
             self.Screen.onkeypress(self.Scenes.leave_game_window, "Escape")
@@ -100,6 +110,10 @@ class App:
             while self.run_game:
                 for bot in bots:
                     bot.move()
+                    self.Ui.Labels.change_value(bot.name, "pos", (bot.machine_class.x, bot.machine_class.y + 30))
+                    self.Ui.Frames.change_value(bot.name, "points", [(bot.machine_class.x - 35, bot.machine_class.y + 10 + 30), (bot.machine_class.x + 35, bot.machine_class.y + 10 + 30), (bot.machine_class.x + 35, bot.machine_class.y - 10 + 30), (bot.machine_class.x - 35, bot.machine_class.y - 10 + 30)])
+                self.Ui.Labels.change_value("player", "pos", (player.x, player.y + 30))
+                self.Ui.Frames.change_value("player", "points", [(player.x - 35, player.y + 10 + 30), (player.x + 35, player.y + 10 + 30), (player.x + 35, player.y - 10 + 30), (player.x - 35, player.y - 10 + 30)])   
                 player.move()
                 self.move_bullet()
                 self.draw_bullet()
@@ -450,12 +464,12 @@ class PlayerTank:
         self.data = self.App.Machines.get(machine_name)
         self.health = self.data.hp
         self.recharge = 0
-        self.angle = 0
+        self.angle = 270
         self.start = 0
         self.y = 0
         self.forward = False
         self.back = False
-        self.x = -self.App.maxsize[0] / 2.5 + 30
+        self.x = -self.App.maxsize[0] / 2.5 + 60
         self.angle_speed = 0
         self.boost = 0 
         self.speed = 0
@@ -464,7 +478,7 @@ class PlayerTank:
         self.speed_for_second = self.data.speed_for_second
         self.max_speed = self.data.max_speed
         self.cls = self.data.cls
-        self.angle_tower = 0
+        self.angle_tower = 270
         self.tower_rotate_speed = 0
         self.max_back_speed = self.data.max_back_speed
         self.image_path = self.data.null_shape
@@ -497,7 +511,7 @@ class PlayerTank:
         rad = math.radians(self.angle)
         world_ofs_x = self.x_tower_ofs * math.cos(rad) - self.y_tower_ofs * math.sin(rad)
         world_ofs_y = self.x_tower_ofs * math.sin(rad) + self.y_tower_ofs * math.cos(rad)
-        angle_rad = math.radians(self.angle_tower) #% 360)
+        angle_rad = math.radians(self.angle_tower) 
         x_speed = self.weapon["speed"] * math.sin(angle_rad) / 170
         y_speed = self.weapon["speed"] * math.cos(angle_rad) / 170
         if int(self.weapon["shell_for_second"]) > 1:
@@ -550,7 +564,7 @@ class PlayerTank:
         if self.speed >= self.max_speed:
             self.boost = 0
             return
-        self.boost += self.speed_for_second
+        self.boost += self.speed_for_second * 2
 
     def air_resistance(self):
         if self.boost > 0:
@@ -571,7 +585,7 @@ class PlayerTank:
         tower_world_y = self.y + world_ofs_y
         dx = event.x - tower_world_x - self.App.maxsize[0] / 2
         dy = self.App.maxsize[1] / 2 - event.y - tower_world_y
-        self.move_tower(math.degrees(math.atan2(dx, dy)))
+        return self.move_tower(math.degrees(math.atan2(dx, dy)))
 
     def normalize_angle(self, angle):
         if angle > 180.0:
@@ -623,6 +637,7 @@ class PlayerTank:
         self.start = time.time()
         self.speed += self.boost / self.App.slow
         self.angle += self.angle_speed
+        self.angle = self.normalize_angle(self.angle)
         if self.forward:
             self.do_up_speed()
         if self.back:
@@ -664,12 +679,17 @@ class event:
 class BotTankClass:
     def __init__(self, App, machine_name, team, intelect, name):
         self.App = App
-        self.machine_class = PlayerTank(App, machine_name)
+        self.machine_class = PlayerTank(App, machine_name)     
         self.intelect = intelect
         self.targer = None
+        self.name = name
+        self.targer_help = None
+        self.targer_to_rotate = 0
         self.free_to_action = True
         self.main_action = None
         self.action = self.nothing 
+        self.pasive_action = None
+        self.pasive_action_repeat = 0
         self.step = -1
         self.repeat = 50
         self.can_shoot = False
@@ -679,17 +699,55 @@ class BotTankClass:
             self.machine_class.speed_for_second *= 1.5
         elif self.intelect == 1:
             self.machine_class.weapon["recharge"] *= 0.9
+        self.stupid = [[self.shoot_to_enemy, 0], [self.go_to_enemy, 0], [self.shoot, 0], [self.rotate_right, 150], [self.stop_rotate, 5], [self.rotate_left, 150], [self.nothing, 200]]
+        self.normal = [[self.shoot_to_enemy, 0], [self.go_to_enemy, 0], [self.backward, 100], [self.forward, 150]]
+        self.great = [[self.help_to_allies, 0]]
 
     def go_to_enemy():  
         pass
 
-    def rotate_to_targer():
-        pass
+    def rotate_to_targer(self):
+        diff = self.machine_class.normalize_angle(self.targer_to_rotate - self.machine_class.angle)
+        if abs(diff) <= self.machine_class.rotate_for_second:
+            self.repeat = -1
+            self.machine_class.stop_rotate()
+            return
+        self.repeat = 10
+        if diff > 0:
+            self.machine_class.right()
+        else:
+            self.machine_class.left()
 
-    def nothing(self, nothing = "nothing"):
+    def get_allien_rotate_targer(self):
+        if self.team == "enemy":
+            copy = enemy.copy()
+            for i, c in enumerate(copy):
+                if c.name == self.name:
+                    del copy[i]
+                    self.targer_help = random.choice(copy)
+        else:
+            copy = allied.copy()
+            for i, c in enumerate(copy):
+                if c.name == self.name:
+                    del copy[i]
+                    self.targer_help = random.choice(copy + [player])
+        if hasattr(self.targer_help, 'machine_class'):
+            x, y = self.targer_help.machine_class.x, self.targer_help.machine_class.y
+        else:
+            x, y = self.targer_help.x, self.targer_help.y
+        dx = x + (self.App.maxsize[0] / 2) - self.machine_class.x - self.App.maxsize[0] / 2
+        dy = self.App.maxsize[1] / 2 - ((self.App.maxsize[1] / 2) - y) - self.machine_class.y
+        self.targer_to_rotate = math.degrees(math.atan2(dx, dy))
+        if self.targer_to_rotate > 180.0:
+            self.targer_to_rotate -= 360.0
+        elif self.targer_to_rotate < -180.0:
+            self.targer_to_rotate += 360.0
+        self.repeat = -1
+
+    def nothing(self):
         pass #неожиданно
 
-    def get_targer(self, two_self = None):
+    def get_targer(self):
         if not self.targer == None:
             return
         if self.team == "enemy":
@@ -697,8 +755,49 @@ class BotTankClass:
         else:
             self.targer = random.choice(enemy)
 
-    def help_to_allies(self):
+    def rotate_to_enemy(self):
         pass
+
+    def rotate_to_allies(self):
+        pass
+
+    def go_to_help(self):
+        if hasattr(self.targer_help, 'x'):
+            x, y = self.targer_help.x, self.targer_help.y
+        else:
+            x, y = self.targer_help.machine_class.x, self.targer_help.machine_class.y
+        print(x, y, self.targer_help, math.sqrt((self.machine_class.x - x)**2 + (self.machine_class.y - y)**2)) if self.team == "allien" else None
+        if math.sqrt((self.machine_class.x - x)**2 + (self.machine_class.y - y)**2) < 50:
+            print(x, y, self.targer_help, math.sqrt((self.machine_class.x - x)**2 + (self.machine_class.y - y)**2)) if self.team == "allien" else None
+            self.machine_class.forward = False
+            self.pasive_action_repeat = 0
+        else:
+            self.pasive_action_repeat = 1
+
+    def help_to_allies(self):
+        help_targ = enemy if self.team == "enemy" else allied + [player]
+        if help_targ == []:
+            self.repeat = -1
+            self.step = -1
+            return
+        self.pasive_action_repeat = 0
+        self.main_action = self.help_to_allies
+        if self.step == -1:
+            self.step = 0
+            return
+        if self.step == 1:
+            self.action = self.get_allien_rotate_targer
+            self.repeat = 0   
+        if self.step == 2:
+            self.action = self.rotate_to_targer
+            self.repeat = 1
+        if self.step == 3:
+            self.pasive_action = self.go_to_help
+            self.pasive_action_repeat = 1
+            self.machine_class.forward = True      
+            self.step = -1
+            if hasattr(self.targer_help, 'step'): 
+                self.targer = self.targer_help.targer  
 
     def shoot(self):
         self.machine_class.shoot(0, 0)
@@ -724,11 +823,15 @@ class BotTankClass:
     def stop_rotate(self):
         self.machine_class.stop_rotate()
 
-    def check_is_rotate(self, two_self = None):
-        if hasattr(self.targer, 'machine_class'):
-                self.machine_class.get_and_rotate(event(self.targer.machine_class.x + (self.App.maxsize[0] / 2), (self.App.maxsize[1] / 2) - self.targer.machine_class.y))
-                return
-        self.machine_class.get_and_rotate(event(self.targer.x + (self.App.maxsize[0] / 2), (self.App.maxsize[1] / 2) - self.targer.y))
+    def check_is_rotate(self):
+        if hasattr(self.targer, "machine_class"):
+            x, y = self.targer.machine_class.x, self.targer.machine_class.y
+        else:
+            x, y = self.targer.x, self.targer.y
+        if self.machine_class.get_and_rotate(event(x + (self.App.maxsize[0] / 2), (self.App.maxsize[1] / 2) - y)):
+            self.repeat = -1
+        else:
+            self.repeat = 1
 
     def shoot_to_enemy(self):
         self.main_action = self.shoot_to_enemy
@@ -745,18 +848,17 @@ class BotTankClass:
             self.shoot()
             self.step = -1
 
-    stupid = [[shoot_to_enemy, 0], [go_to_enemy, 0], [shoot, 0], [rotate_right, 150], [stop_rotate, 5], [rotate_left, 150], [nothing, 200]]
-    normal = [[shoot_to_enemy, 0], [go_to_enemy, 0], [backward, 100], [forward, 150]]
-    great = [[help_to_allies, 0]]
-
     def move(self):
         if (not self.action == self.nothing) and self.step == -1 and ((self.intelect == 2 and self.machine_class.recharge == 0) or (self.intelect == 1 and random.choice(1, 2, 3) == 1)):
             self.can_shoot = True
         else:
             self.can_shoot = False
+        if self.pasive_action_repeat > 0:
+            self.pasive_action_repeat -= 1
+            self.pasive_action()
         if self.repeat >= 0:
             self.repeat -= 1
-            self.action(self)
+            self.action()
         elif self.step == -1:
             if self.can_shoot:
                 self.shoot_to_enemy()
@@ -764,17 +866,17 @@ class BotTankClass:
                 action_w_repeat = random.choice(self.stupid)
                 self.action = action_w_repeat[0]
                 self.repeat = action_w_repeat[1]
-                self.action(self)
+                self.action()
             elif self.intelect == 1:
                 action_w_repeat = random.choice(self.normal)
                 self.action = action_w_repeat[0]
                 self.repeat = action_w_repeat[1]
-                self.action(self)
+                self.action()
             else:
                 action_w_repeat = random.choice(self.great)
                 self.action = action_w_repeat[0]
                 self.repeat = action_w_repeat[1]
-                self.action(self)
+                self.action()
         else:
             self.step += 1
             self.main_action()
@@ -1091,8 +1193,8 @@ class T26(Tanks):
         null_shape = "assets/images/t26null.png"
         tower_shape = "assets/images/t26tower.png"
         tower_rotate_speed = 46
-        tower_x_offset = -1.6
-        tower_y_offset = -0.1
+        tower_x_offset = -1
+        tower_y_offset = 0
         type = "Лёгкий танк"
         max_speed = 32
         max_back_speed = -3
@@ -1142,6 +1244,7 @@ class Scenes:
 
     def leave_game_window(self):
         self.App.Ui.hide_group("game")
+        self.App.Ui.hide_group("teg")
         self.App.Screen.onkeypress(self.not_leave_game, "Escape")
         self.App.Screen.onscreenclick(self.App.click, 1)
         self.img_visible_value = [self.image.isvisible(), self.bot_machine_img.isvisible()]
@@ -1157,6 +1260,7 @@ class Scenes:
     def not_leave_game(self):
         global player
         self.App.Ui.show_group("game")
+        self.App.Ui.show_group("teg")
         self.App.Ui.delete_group("leave_game")
         self.App.Screen.onkeypress(self.leave_game_window, "Escape")
         self.App.Screen.onscreenclick(player.shoot, 1)
@@ -1168,6 +1272,7 @@ class Scenes:
         self.App.run_game = False
         self.App.Ui.delete_group("game")
         self.App.Ui.delete_group("leave_game")
+        self.App.Ui.delete_group("teg")
         self.App.Screen.onkeypress(self.exit_window, "Escape")
         self.App.Screen.onscreenclick(self.App.click, 1)
         player.base_img.hideturtle()
